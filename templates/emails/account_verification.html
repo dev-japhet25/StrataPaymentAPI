@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Your Email - mybizpay.co{% endblock %}
+
+{% block content %}
+
+<div style="background: linear-gradient(135deg, #F3F4FF 0%, #E8E9FF 100%); border-radius: 12px; padding: 32px; margin-bottom: 32px; text-align: center;">
+    <h1 style="margin: 0; color: #1a1a1a; font-size: 28px; font-weight: 600;">Welcome to mybizpay.co</h1>
+    <p style="margin: 12px 0 0; color: #6366f1; font-size: 16px;">Please verify your email to get started</p>
+</div>
+<p>Hi<span style="color: #6366f1; font-size: 16px; font-weight: 600;"> {{ user_fullname }}</span></p>
+
+<p style="margin: 0 0 32px; color: #4a5568; font-size: 16px; line-height: 1.6; text-align: center;">
+    We're excited to have you on board! Please use the verification code below to complete your registration:
+</p>
+
+<div style="background: linear-gradient(135deg, #ffffff 0%, #fafaff 100%); border: 2px solid #E8E9FF; border-radius: 12px; padding: 24px; margin: 0 auto 32px; text-align: center; max-width: 300px;">
+    <p style="margin: 0 0 8px; color: #6366f1; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em;">Your
+        Verification Code</p>
+    <h2 style="margin: 0; color: #1a1a1a; font-size: 32px; font-weight: 600; letter-spacing: 0.1em; font-family: monospace;">
+        {{ verification_code }}</h2>
+</div>
+
+<div style="text-align: center; margin-bottom: 32px;">
+    <a href="{{ verification_url }}"
+       style="display: inline-block; padding: 14px 32px; background: linear-gradient(135deg, #6366f1 0%, #8183ff 100%); color: #ffffff; text-decoration: none; font-weight: 500; border-radius: 8px; font-size: 16px; box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);">
+        Verify Automatically
+    </a>
+</div>
+
+<div style="background-color: #F3F4FF; border-radius: 12px; padding: 16px; margin: 0 auto 32px; text-align: center; max-width: 400px;">
+    <p style="margin: 0; color: #6366f1; font-size: 14px;">
+        🔒 For security: This code will expire in 24 hours
+    </p>
+</div>
+
+<p style="margin: 24px 0 0; color: #718096; font-size: 14px; text-align: center;">
+    If you didn't create an account with mybizpay.co, you can safely ignore this email.
+</p>
+{% endblock %}
