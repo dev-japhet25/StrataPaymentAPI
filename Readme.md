@@ -78,6 +78,23 @@ python manage.py migrate
 
 ---
 
+## API Documentation
+
+### Access Endpoints
+After starting the project:
+
+- **Swagger UI**: `http://localhost:8000/swagger/`  
+  Interactive API explorer with testing capabilities.
+
+- **ReDoc**: `http://localhost:8000/redoc/`  
+  Clean documentation format for API endpoints.
+
+![Swagger Preview](https://static1.smartbear.co/swagger/media/images/tools/opensource/swagger_ui.png)  
+*(Example of Swagger UI interface)*
+
+---
+
+
 ## Troubleshooting
 
 ### Migration Errors
