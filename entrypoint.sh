@@ -3,18 +3,15 @@
 
 # Run Django-related commands only for the web service
 if [ "$SERVICE_TYPE" = "web" ]; then
-  # # Run Django makemigrations
-   python manage.py makemigrations
-
-  # # Run Django migrate
-   python manage.py migrate --fake users
-   python manage.py migrate --fake payment
-   python manage.py migrate
 
   # Start the Django development server
   if [ "$ENVIRONMENT" = "local" ]; then
     exec python manage.py runserver 0.0.0.0:8000
   elif [ "$ENVIRONMENT" = "production" ] || [ "$ENVIRONMENT" = "staging" ]; then
+    exce python manage.py makemigrations
+    exec python manage.py migrate --fake users
+    exec python manage.py migrate --fake payment
+    exec python manage.py migrate
     exec python manage.py collectstatic --noinput
     exec python manage.py runserver 0.0.0.0:80
   fi
