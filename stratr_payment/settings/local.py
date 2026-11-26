@@ -14,6 +14,11 @@ SIMPLE_JWT = {
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000"
 ]
+
+#Authentication backend
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',  # Default backend
+]
 # AWS S3 configuration
 AWS_ACCESS_KEY_ID = "AKIAY4RLILZXVD6FEBEB"
 AWS_SECRET_ACCESS_KEY ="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"

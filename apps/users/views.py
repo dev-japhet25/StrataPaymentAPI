@@ -33,11 +33,14 @@ class UserAuthViewSet(viewsets.GenericViewSet):
         """
         Authenticates a user and returns a token upon successful login.
         """
-        serializer = LoginSerializer(data=request.data, context={'request': request})
-        if serializer.is_valid():
-            user = serializer.validated_data['user']
-            return Response(UserWithTokenSerializer(user).data, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_401_UNAUTHORIZED)
+        try:
+            serializer = LoginSerializer(data=request.data, context={'request': request})
+            if serializer.is_valid():
+                user = serializer.validated_data['user']
+                return Response(UserWithTokenSerializer(user).data, status=status.HTTP_200_OK)
+            return Response(serializer.errors, status=status.HTTP_401_UNAUTHORIZED)
+        except Exception as error:
+            return Response('Sorry an error occured', status=500)
 
     @action(detail=False, methods=['POST'])
     def logout(self, request):

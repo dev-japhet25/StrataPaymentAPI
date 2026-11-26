@@ -32,42 +32,58 @@ class ShortUserSerializer(serializers.ModelSerializer):
         )
 
 
+MAX_FAILED_ATTEMPTS = 5  # Set max attempts before suspension
+SUSPENSION_TIME = 10  # Lock for 10 minutes after max failures (optional)
+
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField(required=True)
-    password = serializers.CharField(required=True)
+    password = serializers.CharField(required=True, write_only=True)
 
     def validate(self, attrs):
-        email = attrs.get('email')
-        password = attrs.get('password')
+        email = attrs.get("email")
+        password = attrs.get("password")
 
-        user = authenticate(email=email, password=password)
-        if user is None:
-            try:
-                user = User.objects.get(email=email)
-                user.failed_attempts = + 1
-                user.save()
-            except User.DoesNotExist:
-                pass
-            raise serializers.ValidationError('Invalid login credentials.')
+        user = User.objects.filter(email=email).first()
+        if not user:
+            raise serializers.ValidationError("Invalid login credentials.")
 
+        # Check if account is suspended
         if user.is_suspended:
-            raise serializers.ValidationError('Your account has been suspended.')
+            if user.suspended_until and user.suspended_until > timezone.now():
+                raise serializers.ValidationError(
+                    f"Your account is locked. Try again after {user.suspended_until}."
+                )
+            else:
+                # Unlock account if suspension time has passed
+                user.is_suspended = False
+                user.failed_attempts = 0
+                user.suspended_until = None
+                user.save()
 
-        # Handle login updates here
-        now = timezone.now()
-        remote_addr = self.context['request'].META.get('REMOTE_ADDR', '')
+        # Check if password is correct
+        if not user.check_password(password):
+            user.failed_attempts += 1  # Increment failed attempts
+            if user.failed_attempts >= MAX_FAILED_ATTEMPTS:
+                user.is_suspended = True
+                user.suspended_until = timezone.now() + timezone.timedelta(minutes=SUSPENSION_TIME)
+            user.save()
+            raise serializers.ValidationError("Invalid login credentials.")
+
+        # Reset failed attempts on successful login
+        remote_addr = self.context["request"].META.get("REMOTE_ADDR", "")
 
         user.sign_in_count += 1
         user.last_sign_in_at = user.current_sign_in_at
         user.last_sign_in_ip = user.current_sign_in_ip
-        user.current_sign_in_at = now
+        user.current_sign_in_at = timezone.now()
         user.current_sign_in_ip = remote_addr
-        user.failed_attempts = 0
+        user.failed_attempts = 0  # Reset failed attempts
+        user.is_suspended = False
+        user.suspended_until = None
         user.save()
 
-        attrs['user'] = user
+        attrs["user"] = user
         return attrs
-
 
 class RegisterUserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
@@ -92,11 +108,11 @@ class RegisterUserSerializer(serializers.ModelSerializer):
         verification_code = user.set_email_verification_code()
         user.save()
         template_name = "emails/account_verification.html"
-        send_verification_email(
-            verification_code=verification_code,
-            template_name=template_name,
-            user=user.id
-        )
+        # send_verification_email(
+        #     verification_code=verification_code,
+        #     template_name=template_name,
+        #     user=user.id
+        # )
         return user
 
 
@@ -177,11 +193,11 @@ class ResendVerificationCodeSerializer(serializers.Serializer):
             verification_code = user.set_email_verification_code()
             user.save()
 
-            send_verification_email(
-                verification_code=verification_code,
-                template_name="emails/account_verification.html",
-                user=user.id
-            )
+            # send_verification_email(
+            #     verification_code=verification_code,
+            #     template_name="emails/account_verification.html",
+            #     user=user.id
+            # )
         except User.DoesNotExist:
             raise serializers.ValidationError('User with this email does not exist or is suspended')
 
@@ -223,11 +239,11 @@ class ForgotPasswordSerializer(serializers.Serializer):
             verification_code = user.set_email_verification_code()
             user.save()
             template_name = "emails/forgot_password.html"
-            send_verification_email(
-                verification_code=verification_code,
-                template_name=template_name,
-                user=user.id
-            )
+            # send_verification_email(
+            #     verification_code=verification_code,
+            #     template_name=template_name,
+            #     user=user.id
+            # )
         except User.DoesNotExist:
             raise serializers.ValidationError('User with this email does not exist or is suspended')
 

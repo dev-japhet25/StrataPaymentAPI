@@ -1,6 +1,6 @@
 import random
 from typing import Optional
-
+from django.contrib.auth.hashers import make_password, check_password
 import bcrypt
 from django.contrib import admin
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
@@ -32,7 +32,7 @@ class User(AbstractBaseUser):
 
     id = models.BigAutoField(primary_key=True)
     email = models.EmailField(unique=True)
-    encrypted_password = models.CharField(max_length=255)
+    # encrypted_password = models.CharField(max_length=255)
     reset_password_token = models.CharField(unique=True, blank=True, null=True)
     reset_password_sent_at = models.DateTimeField(blank=True, null=True)
     remember_created_at = models.DateTimeField(blank=True, null=True)
@@ -56,15 +56,17 @@ class User(AbstractBaseUser):
     supervisor_role = models.BooleanField(blank=True, null=True)
     user_role = models.BooleanField(blank=True, null=True)
     full_name = models.CharField(max_length=255, blank=True, null=True)
-    is_suspended = models.BooleanField(blank=True, null=True)
+    is_suspended = models.BooleanField(default=False)
+    suspended_until = models.DateTimeField(null=True, blank=True)
     barclays_admin_role = models.BooleanField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
     last_login = models.DateTimeField(db_column='last_sign_in_at', blank=True, null=True)
     is_superuser = property(lambda self: self.superadmin_role)
 
 
+
     # Remove Django's default password field to avoid conflicts
-    password = None
+    #password = None
 
     # Django requires these attributes
     USERNAME_FIELD = 'email'
@@ -101,24 +103,13 @@ class User(AbstractBaseUser):
     def last_login(self, value):
         self.last_sign_in_at = value
 
-    def check_password(self, raw_password: str) -> bool:
-        """
-        Validate a raw password against the stored Rails-compatible bcrypt hash.
-        """
-        if not self.encrypted_password:
-            return False
-        return bcrypt.checkpw(
-            raw_password.encode('utf-8'),
-            self.encrypted_password.encode('utf-8')
-        )
+    def check_password(self, raw_password)->bool:
+        return check_password(raw_password, self.password)
 
-    def set_password(self, raw_password: str) -> None:
-        """
-        Hash a raw password with bcrypt and store it in encrypted_password.
-        """
-        hashed = bcrypt.hashpw(raw_password.encode('utf-8'), bcrypt.gensalt())
-        self.encrypted_password = hashed.decode('utf-8')
+    def set_password(self, raw_password):
+        self.password = make_password(raw_password)
         self.save()
+
 
     def set_email_verification_code(self):
         self.confirmation_token = random.randint(100000, 999999)
